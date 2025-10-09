@@ -65,7 +65,7 @@ export const createVoucher = async (req, res) => {
         : null;
 
       // Create Voucher
-      const voucher = await tx.voucher.create({
+      const voucher = await tx.vouchers.create({
         data: {
           company_id: Number(company_id),
           voucher_type,
@@ -153,11 +153,12 @@ export const getVouchersByCompany = async (req, res) => {
   try {
     const { companyId } = req.params;
 
-    const vouchers = await prisma.voucher.findMany({
+    const vouchers = await prisma.vouchers.findMany({
       where: { company_id: Number(companyId) },
       include: {
-        items: true,
-        attachments: true,
+        voucher_items: true,
+        voucher_attachments: true,
+        voucher_payments: true
       },
       orderBy: { date: "desc" },
     });
@@ -173,11 +174,12 @@ export const getVouchersByCompany = async (req, res) => {
 export const getVoucherById = async (req, res) => {
   try {
     const { id } = req.params;
-    const voucher = await prisma.voucher.findUnique({
+    const voucher = await prisma.vouchers.findUnique({
       where: { id: Number(id) },
       include: {
-        items: true,
-        attachments: true,
+        voucher_items: true,
+        voucher_attachments: true,
+        voucher_payments: true
       },
     });
 
@@ -227,7 +229,7 @@ export const updateVoucher = async (req, res) => {
         ? await uploadFile(req.files.signature, "vouchers/signature")
         : null;
 
-      const voucher = await tx.voucher.update({
+      const voucher = await tx.vouchers.update({
         where: { id: Number(id) },
         data: {
           company_id: Number(company_id),
@@ -287,7 +289,7 @@ export const updateVoucher = async (req, res) => {
 export const deleteVoucher = async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.voucher.delete({
+    await prisma.vouchers.delete({
       where: { id: Number(id) },
     });
     res.json({ success: true, message: "Voucher deleted successfully" });

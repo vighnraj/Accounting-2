@@ -19,6 +19,8 @@ import companyroutes from "./src/routes/companies.Routes.js"
 import companyUser from "./src/routes/companyUsers.routes.js"
 import voucherRoutes from "./src/routes/voucher.routes.js";
 import expenseVoucherRouter from './src/routes/expensevoucher.Routes.js'
+import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
+import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
 
 // Config
 
@@ -57,6 +59,8 @@ app.use("/api/companies",companyroutes)
 app.use("/api/company-users",companyUser)
 app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
+app.use("/api", incomeVoucherRoutes);
+app.use("/api/contravouchers", contravouchersRoutes);
 
 
 // Root route
