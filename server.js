@@ -19,6 +19,8 @@ import companyroutes from "./src/routes/companies.Routes.js"
 import companyUser from "./src/routes/companyUsers.routes.js"
 import voucherRoutes from "./src/routes/voucher.routes.js";
 import expenseVoucherRouter from './src/routes/expensevoucher.Routes.js'
+import ewaybillRoutes from "./src/routes/ewaybill.routes.js"
+
 
 // Config
 
@@ -28,9 +30,9 @@ const app = express();
 const prisma = new PrismaClient();
 
 // Middleware
-
+app.use(express.json()); // ← THIS WAS MISSING!
 app.use(cors());
-app.use(express.json());
+
 app.use(fileUpload({ // 👈 FOR form-data WITH FILES
   useTempFiles: true,
   tempFileDir: './tmp/'
@@ -57,8 +59,7 @@ app.use("/api/companies",companyroutes)
 app.use("/api/company-users",companyUser)
 app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
-
-
+app.use("/api/ewaybills",ewaybillRoutes);
 // Root route
 app.get("/", (req, res) => {
     res.send("🚀 Server is running successfully!");
