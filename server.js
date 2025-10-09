@@ -21,6 +21,8 @@ import voucherRoutes from "./src/routes/voucher.routes.js";
 import expenseVoucherRouter from './src/routes/expensevoucher.Routes.js'
 import ewaybillRoutes from "./src/routes/ewaybill.routes.js"
 
+import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
+import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
 
 // Config
 
@@ -60,6 +62,10 @@ app.use("/api/company-users",companyUser)
 app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
 app.use("/api/ewaybills",ewaybillRoutes);
+app.use("/api", incomeVoucherRoutes);
+app.use("/api/contravouchers", contravouchersRoutes);
+
+
 // Root route
 app.get("/", (req, res) => {
     res.send("🚀 Server is running successfully!");
