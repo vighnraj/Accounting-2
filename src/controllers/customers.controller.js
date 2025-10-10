@@ -1,12 +1,26 @@
+// src/controllers/customers.controller.js
 import { PrismaClient } from "@prisma/client";
+import cloudinary from "cloudinary";
+import fs from "fs";
 
 const prisma = new PrismaClient();
-import cloudinary from "cloudinary";
+
 cloudinary.config({
-  cloud_name: "dkqcqrrbp",
-  api_key: "418838712271323",
-  api_secret: "p12EKWICdyHWx8LcihuWYqIruWQ",
+  cloud_name: 'dkqcqrrbp',
+  api_key: '418838712271323',
+  api_secret: 'p12EKWICdyHWx8LcihuWYqIruWQ'
 });
+
+const uploadToCloudinary = async (tempFilePath, folder = "customers") => {
+  try {
+    const result = await cloudinary.uploader.upload(tempFilePath, { folder });
+    if (fs.existsSync(tempFilePath)) fs.unlinkSync(tempFilePath);
+    return result.secure_url;
+  } catch (error) {
+    if (fs.existsSync(tempFilePath)) fs.unlinkSync(tempFilePath);
+    throw new Error(`Cloudinary upload failed: ${error.message}`);
+  }
+};
 
 // CREATE Customer
 export const createCustomer = async (req, res) => {
@@ -17,10 +31,10 @@ export const createCustomer = async (req, res) => {
       name_arabic,
       company_name,
       google_location,
-      account_type,
-      balance_type,
+      account_type = "Sundry Debtors",
+      balance_type = "Debit",
       account_name,
-      account_balance,
+      account_balance = 0.0,
       creation_date,
       bank_account_number,
       bank_ifsc,
@@ -33,74 +47,77 @@ export const createCustomer = async (req, res) => {
       shipping_address,
       phone,
       email,
-      credit_period,
+      credit_period = 0,
       gstin,
-      enable_gst,
+      enable_gst = false
     } = req.body;
+
+    if (!name_english) {
+      return res.status(400).json({ status: false, message: "name_english is required" });
+    }
 
     let id_card_image = null;
     let image = null;
 
     if (req.files?.id_card_image) {
-      const result = await cloudinary.uploader.upload(
-        req.files.id_card_image.tempFilePath,
-        { folder: "customers" }
-      );
-      id_card_image = result.secure_url;
+      id_card_image = await uploadToCloudinary(req.files.id_card_image.tempFilePath);
     }
-
     if (req.files?.image) {
-      const result = await cloudinary.uploader.upload(req.files.image.tempFilePath, {
-        folder: "customers",
-      });
-      image = result.secure_url;
+      image = await uploadToCloudinary(req.files.image.tempFilePath);
     }
 
     const customer = await prisma.customers.create({
       data: {
-        company_id: company_id || null,
-        name_english: name_english || null,
-        name_arabic: name_arabic || null,
-        company_name: company_name || null,
-        google_location: google_location || null,
+        company_id: company_id ? parseInt(company_id) : null,
+        name_english,
+        name_arabic,
+        company_name,
+        google_location,
         id_card_image,
         image,
-        account_type: account_type || "Sundry Debtors",
-        balance_type: balance_type || "Debit",
-        account_name: account_name || null,
-        account_balance: account_balance ? parseFloat(account_balance) : 0.0,
-        creation_date: creation_date || null,
-        bank_account_number: bank_account_number || null,
-        bank_ifsc: bank_ifsc || null,
-        bank_name_branch: bank_name_branch || null,
-        country: country || null,
-        state: state || null,
-        pincode: pincode || null,
-        address: address || null,
-        state_code: state_code || null,
-        shipping_address: shipping_address || null,
-        phone: phone || null,
-        email: email || null,
-        credit_period: credit_period || 0,
-        gstin: gstin || null,
-        enable_gst: enable_gst || null,
-      },
+        account_type,
+        balance_type,
+        account_name,
+        account_balance: parseFloat(account_balance),
+        creation_date: creation_date ? new Date(creation_date) : null,
+        bank_account_number,
+        bank_ifsc,
+        bank_name_branch,
+        country,
+        state,
+        pincode,
+        address,
+        state_code,
+        shipping_address,
+        phone,
+        email,
+        credit_period: parseInt(credit_period),
+        gstin,
+        enable_gst: Boolean(enable_gst)
+      }
     });
 
-    res.status(201).json({ status: true, message: "Customer created successfully", data: customer });
+    res.status(201).json({
+      status: true,
+      message: "Customer created successfully",
+      customerId: customer.id
+    });
   } catch (error) {
     console.error("Create Customer Error:", error);
-    res.status(500).json({ status: false, message: error.message });
+    res.status(500).json({ status: false, message: "Internal server error" });
   }
 };
 
 // GET All Customers
 export const getAllCustomers = async (req, res) => {
   try {
-    const customers = await prisma.customers.findMany();
+    const customers = await prisma.customers.findMany({
+      orderBy: { id: 'desc' }
+    });
     res.json({ status: true, message: "Customers fetched successfully", data: customers });
   } catch (error) {
-    res.status(500).json({ status: false, message: error.message });
+    console.error("Get All Customers Error:", error);
+    res.status(500).json({ status: false, message: "Failed to fetch customers" });
   }
 };
 
@@ -108,7 +125,14 @@ export const getAllCustomers = async (req, res) => {
 export const getCustomerById = async (req, res) => {
   try {
     const { id } = req.params;
-    const customer = await prisma.customers.findUnique({ where: { id: parseInt(id) } });
+    const customerId = parseInt(id);
+    if (isNaN(customerId)) {
+      return res.status(400).json({ status: false, message: "Valid customer ID required" });
+    }
+
+    const customer = await prisma.customers.findUnique({
+      where: { id: customerId }
+    });
 
     if (!customer) {
       return res.status(404).json({ status: false, message: "Customer not found" });
@@ -116,7 +140,8 @@ export const getCustomerById = async (req, res) => {
 
     res.json({ status: true, message: "Customer fetched successfully", data: customer });
   } catch (error) {
-    res.status(500).json({ status: false, message: error.message });
+    console.error("Get Customer By ID Error:", error);
+    res.status(500).json({ status: false, message: "Failed to fetch customer" });
   }
 };
 
@@ -124,34 +149,37 @@ export const getCustomerById = async (req, res) => {
 export const updateCustomer = async (req, res) => {
   try {
     const { id } = req.params;
-    const fields = { ...req.body };
+    const customerId = parseInt(id);
+    if (isNaN(customerId)) {
+      return res.status(400).json({ status: false, message: "Valid customer ID required" });
+    }
 
+    const data = { ...req.body };
+
+    // Handle file uploads
     if (req.files?.id_card_image) {
-      const result = await cloudinary.uploader.upload(req.files.id_card_image.tempFilePath, {
-        folder: "customers",
-      });
-      fields.id_card_image = result.secure_url;
+      data.id_card_image = await uploadToCloudinary(req.files.id_card_image.tempFilePath);
+    }
+    if (req.files?.image) {
+      data.image = await uploadToCloudinary(req.files.image.tempFilePath);
     }
 
-    if (req.files?.image) {
-      const result = await cloudinary.uploader.upload(req.files.image.tempFilePath, {
-        folder: "customers",
-      });
-      fields.image = result.secure_url;
-    }
+    // Convert types
+    if (data.company_id) data.company_id = parseInt(data.company_id);
+    if (data.account_balance) data.account_balance = parseFloat(data.account_balance);
+    if (data.credit_period) data.credit_period = parseInt(data.credit_period);
+    if (data.enable_gst !== undefined) data.enable_gst = Boolean(data.enable_gst);
+    if (data.creation_date) data.creation_date = new Date(data.creation_date);
 
     const customer = await prisma.customers.update({
-      where: { id: parseInt(id) },
-      data: fields,
+      where: { id: customerId },
+      data
     });
 
-    res.json({ status: true, message: "Customer updated successfully", data: customer });
+    res.json({ status: true, message: "Customer updated successfully" });
   } catch (error) {
-    if (error.code === "P2025") {
-      // Prisma error when record not found
-      return res.status(404).json({ status: false, message: "Customer not found" });
-    }
-    res.status(500).json({ status: false, message: error.message });
+    console.error("Update Customer Error:", error);
+    res.status(500).json({ status: false, message: "Failed to update customer" });
   }
 };
 
@@ -159,39 +187,53 @@ export const updateCustomer = async (req, res) => {
 export const deleteCustomer = async (req, res) => {
   try {
     const { id } = req.params;
+    const customerId = parseInt(id);
+    if (isNaN(customerId)) {
+      return res.status(400).json({ status: false, message: "Valid customer ID required" });
+    }
 
     await prisma.customers.delete({
-      where: { id: parseInt(id) },
+      where: { id: customerId }
     });
 
     res.json({ status: true, message: "Customer deleted successfully" });
   } catch (error) {
-    if (error.code === "P2025") {
-      return res.status(404).json({ status: false, message: "Customer not found" });
-    }
-    res.status(500).json({ status: false, message: error.message });
+    console.error("Delete Customer Error:", error);
+    res.status(500).json({ status: false, message: "Failed to delete customer" });
   }
 };
 
-// GET Customers by Company
+// GET Customers by Company ID
 export const getCustomersByCompany = async (req, res) => {
   try {
     const { company_id } = req.params;
-
-    if (!company_id) {
-      return res.status(400).json({ status: false, message: "company_id is required" });
+    const companyId = parseInt(company_id);
+    if (isNaN(companyId)) {
+      return res.status(400).json({ status: false, message: "Valid company_id is required" });
     }
 
     const customers = await prisma.customers.findMany({
-      where: { company_id: parseInt(company_id) },
+      where: { company_id: companyId },
+      orderBy: { name_english: 'asc' }
     });
 
-    if (!customers.length) {
-      return res.status(404).json({ status: false, message: "No customers found for this company" });
+    if (customers.length === 0) {
+      return res.status(404).json({
+        status: false,
+        message: "No customers found for this company"
+      });
     }
 
-    res.json({ status: true, message: "Customers fetched successfully", data: customers });
+    res.json({
+      status: true,
+      message: "Customers fetched successfully",
+      data: customers
+    });
   } catch (error) {
-    res.status(500).json({ status: false, message: error.message });
+    console.error("Get Customers by Company Error:", error);
+    res.status(500).json({
+      status: false,
+      message: "Failed to fetch customers for this company"
+    });
   }
 };

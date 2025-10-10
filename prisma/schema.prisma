@@ -167,7 +167,8 @@ model customers {
   email               String?  @db.VarChar(150)
   credit_period       Int?
   gstin               String?  @db.VarChar(50)
-  enable_gst          String?  @db.VarChar(255)
+
+  enable_gst Boolean @default(false)  
   created_at          DateTime @default(now()) @db.Timestamp(0)
 }
 
@@ -914,3 +915,6 @@ enum salesorder_draft_status {
   Draft
   Final
 }
+
+
+

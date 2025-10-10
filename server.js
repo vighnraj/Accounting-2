@@ -25,9 +25,6 @@ import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.j
 
 
 import accountRoutes from './src/routes/account.routes.js'
-
-
-
 import uomRoutes from "./src/routes/uomroutes.js";
 import unitDetailRoutes from "./src/routes/unitdetailroutes.js";
 import warehouseRoutes from "./src/routes/warehousesroutes.js";
@@ -107,15 +104,7 @@ app.get("/", (req, res) => {
     res.send("🚀 Server is running successfully!");
     });
 
-// Example: get all companies (optional)
-app.get("/companies", async (req, res) => {
-    try {
-        const companies = await prisma.company.findMany();
-        res.json(companies);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-});
+
 
 // Start server
 const PORT = process.env.PORT || 5000;
