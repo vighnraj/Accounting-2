@@ -26,7 +26,6 @@ model subgroups {
   category_id Int?
   name        String?  @db.VarChar(255)
   created_at  DateTime @default(now()) @db.Timestamp(0)
-  accounts  accounts[]
 }
 
 model accounts {
@@ -39,10 +38,7 @@ model accounts {
   ifsc_code        String?  @db.VarChar(20)
   bank_name_branch String?  @db.VarChar(255)
   created_at       DateTime @default(now()) @db.Timestamp(0)
- 
-
 }
-
 
 model vouchers {
   id                  Int                   @id @default(autoincrement())
@@ -344,7 +340,6 @@ model companies {
   plans         plans             @relation(fields: [plan_id], references: [id], onUpdate: Restrict, map: "companies_ibfk_1")
   company_users company_users[]
   tax_entries   tax_entries[]
-  accounts  accounts[]
 
   @@index([plan_id], map: "plan_id")
 }
@@ -386,7 +381,7 @@ model expensevoucher_items {
   narration       String?         @db.VarChar(255)
   expensevouchers expensevouchers @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_expensevoucher_items")
 
-  @@index([voucher_id], map: "fk_expensevoucher_items") 
+  @@index([voucher_id], map: "fk_expensevoucher_items")
 }
 
 model expensevouchers {

@@ -21,17 +21,13 @@ import voucherRoutes from "./src/routes/voucher.routes.js";
 import expenseVoucherRouter from './src/routes/expensevoucher.Routes.js'
 import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
-<<<<<<< HEAD
 import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
 
-=======
 
 import accountRoutes from './src/routes/account.routes.js'
 
-import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
 
 
->>>>>>> 854f4053b683ab3da3a3aa2564799588a33a6a7d
 import uomRoutes from "./src/routes/uomroutes.js";
 import unitDetailRoutes from "./src/routes/unitdetailroutes.js";
 import warehouseRoutes from "./src/routes/warehousesroutes.js";
@@ -42,12 +38,11 @@ import serviceRoutes from "./src/routes/serviceroutes.js";
 import platformUsersRoutes from "./src/routes/usersroutes.js";
 import roleTypesRoutes from "./src/routes/roletyperoutes.js";
 
-<<<<<<< HEAD
 import taxEntryRoutes from "./src/routes/taxEntry.route.js";
 import accountsRoutes from "./src/routes/account.routes.js"
+import customersRouter from "./src/routes/cutomers.routes.js";
 
-=======
->>>>>>> 854f4053b683ab3da3a3aa2564799588a33a6a7d
+
 
 // Config
 
@@ -90,17 +85,9 @@ app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
 app.use("/api", incomeVoucherRoutes);
 app.use("/api/contravouchers", contravouchersRoutes);
-<<<<<<< HEAD
 app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
-
-=======
-
 app.use("/api/account", accountRoutes);
-
 app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
-
-
->>>>>>> 854f4053b683ab3da3a3aa2564799588a33a6a7d
 app.use("/api/uoms", uomRoutes);
 app.use("/api/unit-details", unitDetailRoutes);
 app.use("/api/warehouses", warehouseRoutes);
@@ -110,11 +97,9 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/platform-users", platformUsersRoutes);
 
 app.use("/api/role-types", roleTypesRoutes);
-<<<<<<< HEAD
 app.use("/api/tax-entries",taxEntryRoutes);
 app.use("/api/accounts",accountsRoutes);
-=======
->>>>>>> 854f4053b683ab3da3a3aa2564799588a33a6a7d
+app.use("/api/customers", customersRouter);
 
 
 // Root route
