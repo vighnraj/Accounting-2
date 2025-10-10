@@ -792,6 +792,10 @@ model transfers {
   notes                    String?          @db.Text
   created_at               DateTime         @default(now()) @db.Timestamp(0)
   transfer_items           transfer_items[]
+
+
+  
+  
 }
 
 model unit_details {

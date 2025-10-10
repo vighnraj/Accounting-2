@@ -23,6 +23,8 @@ import ewaybillRoutes from "./src/routes/ewaybill.routes.js"
 
 import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
+import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
+import stockTransferRoutes from './src/routes/stockTransfer.routes.js'
 
 // Config
 
@@ -64,6 +66,8 @@ app.use("/api/expensevoucher", expenseVoucherRouter);
 app.use("/api/ewaybills",ewaybillRoutes);
 app.use("/api", incomeVoucherRoutes);
 app.use("/api/contravouchers", contravouchersRoutes);
+app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
+app.use("/api/stocktrasnfer",stockTransferRoutes);
 
 
 // Root route
