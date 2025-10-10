@@ -25,7 +25,7 @@ import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
 import accountRoutes from './src/routes/account.routes.js'
 
 import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
-import stockTransferRoutes from './src/routes/stockTransfer.routes.js'
+
 
 import uomRoutes from "./src/routes/uomroutes.js";
 import unitDetailRoutes from "./src/routes/unitdetailroutes.js";
@@ -81,7 +81,7 @@ app.use("/api/contravouchers", contravouchersRoutes);
 app.use("/api/account", accountRoutes);
 
 app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
-app.use("/api/stocktrasnfer",stockTransferRoutes);
+
 
 app.use("/api/uoms", uomRoutes);
 app.use("/api/unit-details", unitDetailRoutes);
