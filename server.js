@@ -11,7 +11,7 @@ import { fileURLToPath } from "url";
 import fs from "fs";
 
 // Routes
-import accountsRoutes from "./src/routes/superadminDhasboard.routes.js";
+import superadminDhasboard from "./src/routes/superadminDhasboard.routes.js";
 import planRoutes from "./src/routes/planRoutes.js";
 import requestforplanRoutes from "./src/routes/requestforplan.Routes.js"
 import authroutes from "./src/routes/auth.Routes.js"
@@ -19,10 +19,12 @@ import companyroutes from "./src/routes/companies.Routes.js"
 import companyUser from "./src/routes/companyUsers.routes.js"
 import voucherRoutes from "./src/routes/voucher.routes.js";
 import expenseVoucherRouter from './src/routes/expensevoucher.Routes.js'
-import ewaybillRoutes from "./src/routes/ewaybill.routes.js"
-
 import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
+import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
+
+
+import accountRoutes from './src/routes/account.routes.js'
 import uomRoutes from "./src/routes/uomroutes.js";
 import unitDetailRoutes from "./src/routes/unitdetailroutes.js";
 import warehouseRoutes from "./src/routes/warehousesroutes.js";
@@ -32,21 +34,30 @@ import productRoutes from "./src/routes/productroutes.js";
 import serviceRoutes from "./src/routes/serviceroutes.js";
 import platformUsersRoutes from "./src/routes/usersroutes.js";
 import roleTypesRoutes from "./src/routes/roletyperoutes.js";
+<<<<<<< HEAD
 import rolesRoutes from "./src/routes/roleroutes.js";
 import moduleRoutes from "./src/routes/modulesroutes.js"; 
 import permissionroutes from "./src/routes/permissionroutes.js"; 
 import vendorRoutes from "./src/routes/vendorsroutes.js";
-// Config
+=======
 
+import taxEntryRoutes from "./src/routes/taxEntry.route.js";
+import accountsRoutes from "./src/routes/account.routes.js"
+import customersRouter from "./src/routes/cutomers.routes.js";
+
+
+
+>>>>>>> 9c6cdfc550587e14f542a3280fbebbd7b409eca7
+// Config
 
 dotenv.config();
 const app = express();
 const prisma = new PrismaClient();
 
 // Middleware
-app.use(express.json()); // ← THIS WAS MISSING!
-app.use(cors());
 
+app.use(cors());
+app.use(express.json());
 app.use(fileUpload({ // 👈 FOR form-data WITH FILES
   useTempFiles: true,
   tempFileDir: './tmp/'
@@ -57,6 +68,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadsDir = path.join(__dirname, 'uploads');
 
+
+
+
 // ✅ Create uploads folder if it doesn't exist
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir);
@@ -65,7 +79,7 @@ app.use(morgan('dev'));
 app.use('/uploads', express.static(uploadsDir));
 
 // Routes
-app.use("/api/superadmindhasboard", accountsRoutes);
+app.use("/api/superadmindhasboard", superadminDhasboard);
 app.use("/api/plans",planRoutes);
 app.use("/api/requestforplan",requestforplanRoutes);
 app.use("/api/auth",authroutes);
@@ -73,9 +87,11 @@ app.use("/api/companies",companyroutes)
 app.use("/api/company-users",companyUser)
 app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
-app.use("/api/ewaybills",ewaybillRoutes);
 app.use("/api", incomeVoucherRoutes);
 app.use("/api/contravouchers", contravouchersRoutes);
+app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
+app.use("/api/account", accountRoutes);
+app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
 app.use("/api/uoms", uomRoutes);
 app.use("/api/unit-details", unitDetailRoutes);
 app.use("/api/warehouses", warehouseRoutes);
@@ -85,25 +101,24 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/platform-users", platformUsersRoutes);
 
 app.use("/api/role-types", roleTypesRoutes);
+<<<<<<< HEAD
 app.use("/api/roles", rolesRoutes);
 app.use("/api/modules", moduleRoutes); 
 app.use("/api/permissions", permissionroutes);
 app.use("/api/vendors", vendorRoutes);
+=======
+app.use("/api/tax-entries",taxEntryRoutes);
+app.use("/api/accounts",accountsRoutes);
+app.use("/api/customers", customersRouter);
+
+>>>>>>> 9c6cdfc550587e14f542a3280fbebbd7b409eca7
 
 // Root route
 app.get("/", (req, res) => {
     res.send("🚀 Server is running successfully!");
-});
+    });
 
-// Example: get all companies (optional)
-app.get("/companies", async (req, res) => {
-    try {
-        const companies = await prisma.company.findMany();
-        res.json(companies);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-});
+
 
 // Start server
 const PORT = process.env.PORT || 5000;
