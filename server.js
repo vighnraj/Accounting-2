@@ -32,8 +32,10 @@ import productRoutes from "./src/routes/productroutes.js";
 import serviceRoutes from "./src/routes/serviceroutes.js";
 import platformUsersRoutes from "./src/routes/usersroutes.js";
 import roleTypesRoutes from "./src/routes/roletyperoutes.js";
-
-
+import rolesRoutes from "./src/routes/roleroutes.js";
+import moduleRoutes from "./src/routes/modulesroutes.js"; 
+import permissionroutes from "./src/routes/permissionroutes.js"; 
+import vendorRoutes from "./src/routes/vendorsroutes.js";
 // Config
 
 
@@ -83,7 +85,10 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/platform-users", platformUsersRoutes);
 
 app.use("/api/role-types", roleTypesRoutes);
-
+app.use("/api/roles", rolesRoutes);
+app.use("/api/modules", moduleRoutes); 
+app.use("/api/permissions", permissionroutes);
+app.use("/api/vendors", vendorRoutes);
 
 // Root route
 app.get("/", (req, res) => {
