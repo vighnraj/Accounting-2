@@ -21,7 +21,22 @@ import voucherRoutes from "./src/routes/voucher.routes.js";
 import expenseVoucherRouter from './src/routes/expensevoucher.Routes.js'
 import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
+
 import accountRoutes from './src/routes/account.routes.js'
+
+import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
+import stockTransferRoutes from './src/routes/stockTransfer.routes.js'
+
+import uomRoutes from "./src/routes/uomroutes.js";
+import unitDetailRoutes from "./src/routes/unitdetailroutes.js";
+import warehouseRoutes from "./src/routes/warehousesroutes.js";
+import itemCategoryRoutes from "./src/routes/itemcategoryroutes.js";
+
+import productRoutes from "./src/routes/productroutes.js";
+import serviceRoutes from "./src/routes/serviceroutes.js";
+import platformUsersRoutes from "./src/routes/usersroutes.js";
+import roleTypesRoutes from "./src/routes/roletyperoutes.js";
+
 
 // Config
 
@@ -62,7 +77,21 @@ app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
 app.use("/api", incomeVoucherRoutes);
 app.use("/api/contravouchers", contravouchersRoutes);
+
 app.use("/api/account", accountRoutes);
+
+app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
+app.use("/api/stocktrasnfer",stockTransferRoutes);
+
+app.use("/api/uoms", uomRoutes);
+app.use("/api/unit-details", unitDetailRoutes);
+app.use("/api/warehouses", warehouseRoutes);
+app.use("/api/item-categories", itemCategoryRoutes);
+app.use("/api/products", productRoutes); // ✅ NEW ROUTE
+app.use("/api/services", serviceRoutes);
+app.use("/api/platform-users", platformUsersRoutes);
+
+app.use("/api/role-types", roleTypesRoutes);
 
 
 // Root route

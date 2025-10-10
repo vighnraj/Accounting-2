@@ -387,7 +387,7 @@ model expensevoucher_items {
   narration       String?         @db.VarChar(255)
   expensevouchers expensevouchers @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_expensevoucher_items")
 
-  @@index([voucher_id], map: "fk_expensevoucher_items")
+  @@index([voucher_id], map: "fk_expensevoucher_items") 
 }
 
 model expensevouchers {
@@ -798,6 +798,10 @@ model transfers {
   notes                    String?          @db.Text
   created_at               DateTime         @default(now()) @db.Timestamp(0)
   transfer_items           transfer_items[]
+
+
+  
+  
 }
 
 model unit_details {

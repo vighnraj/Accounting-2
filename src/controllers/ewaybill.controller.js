@@ -241,7 +241,7 @@ export const deleteEwayBill = async (req, res) => {
       });
     }
 
-    await prisma.ewaybill.delete({
+    await prisma.ewaybills.delete({
       where: { id: billId },
     });
 
