@@ -11,7 +11,7 @@ import { fileURLToPath } from "url";
 import fs from "fs";
 
 // Routes
-import accountsRoutes from "./src/routes/superadminDhasboard.routes.js";
+import superadminDhasboard from "./src/routes/superadminDhasboard.routes.js";
 import planRoutes from "./src/routes/planRoutes.js";
 import requestforplanRoutes from "./src/routes/requestforplan.Routes.js"
 import authroutes from "./src/routes/auth.Routes.js"
@@ -23,10 +23,8 @@ import ewaybillRoutes from "./src/routes/ewaybill.routes.js"
 
 import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
-<<<<<<< HEAD
 import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
-import stockTransferRoutes from './src/routes/stockTransfer.routes.js'
-=======
+
 import uomRoutes from "./src/routes/uomroutes.js";
 import unitDetailRoutes from "./src/routes/unitdetailroutes.js";
 import warehouseRoutes from "./src/routes/warehousesroutes.js";
@@ -37,10 +35,11 @@ import serviceRoutes from "./src/routes/serviceroutes.js";
 import platformUsersRoutes from "./src/routes/usersroutes.js";
 import roleTypesRoutes from "./src/routes/roletyperoutes.js";
 
->>>>>>> 3a062ed6a8fc78b22ac012d46a69f2239073e8f0
+import taxEntryRoutes from "./src/routes/taxEntry.route.js";
+import accountsRoutes from "./src/routes/account.routes.js"
+
 
 // Config
-
 
 dotenv.config();
 const app = express();
@@ -60,6 +59,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadsDir = path.join(__dirname, 'uploads');
 
+
+
+
 // ✅ Create uploads folder if it doesn't exist
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir);
@@ -68,7 +70,7 @@ app.use(morgan('dev'));
 app.use('/uploads', express.static(uploadsDir));
 
 // Routes
-app.use("/api/superadmindhasboard", accountsRoutes);
+app.use("/api/superadmindhasboard", superadminDhasboard);
 app.use("/api/plans",planRoutes);
 app.use("/api/requestforplan",requestforplanRoutes);
 app.use("/api/auth",authroutes);
@@ -79,10 +81,8 @@ app.use("/api/expensevoucher", expenseVoucherRouter);
 app.use("/api/ewaybills",ewaybillRoutes);
 app.use("/api", incomeVoucherRoutes);
 app.use("/api/contravouchers", contravouchersRoutes);
-<<<<<<< HEAD
 app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
-app.use("/api/stocktrasnfer",stockTransferRoutes);
-=======
+
 app.use("/api/uoms", uomRoutes);
 app.use("/api/unit-details", unitDetailRoutes);
 app.use("/api/warehouses", warehouseRoutes);
@@ -92,7 +92,8 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/platform-users", platformUsersRoutes);
 
 app.use("/api/role-types", roleTypesRoutes);
->>>>>>> 3a062ed6a8fc78b22ac012d46a69f2239073e8f0
+app.use("/api/tax-entries",taxEntryRoutes);
+app.use("/api/accounts",accountsRoutes);
 
 
 // Root route
