@@ -381,7 +381,7 @@ model expensevoucher_items {
   narration       String?         @db.VarChar(255)
   expensevouchers expensevouchers @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_expensevoucher_items")
 
-  @@index([voucher_id], map: "fk_expensevoucher_items")
+  @@index([voucher_id], map: "fk_expensevoucher_items") 
 }
 
 model expensevouchers {

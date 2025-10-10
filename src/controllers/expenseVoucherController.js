@@ -68,7 +68,7 @@ export const getExpenseVoucherById = async (req, res) => {
     const voucher = await prisma.expensevouchers.findUnique({
       where: { id: Number(id) },
       include: {
-        items: true,
+        expensevoucher_items: true,
       },
     });
 
@@ -94,7 +94,7 @@ export const getExpenseVouchersByCompanyId = async (req, res) => {
 
     const vouchers = await prisma.expensevouchers.findMany({
       where: { company_id: Number(companyId) },
-      include: { items: true },
+      include: { expensevoucher_items: true },
       orderBy: { created_at: "desc" },
     });
 
