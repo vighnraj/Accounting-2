@@ -23,6 +23,8 @@ import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
 import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
 
+import stockTransferRoutes from './src/routes/stockTransfer.routes.js'
+
 
 import accountRoutes from './src/routes/account.routes.js'
 import uomRoutes from "./src/routes/uomroutes.js";
@@ -43,6 +45,7 @@ import adminuserRoutes from "./src/routes/adminuser.routes.js";
 import taxEntryRoutes from "./src/routes/taxEntry.route.js";
 import accountsRoutes from "./src/routes/account.routes.js"
 import customersRouter from "./src/routes/cutomers.routes.js";
+
 import companySettingsRoutes from "./src/routes/companySetting.routes.js"
 // import tdsTcsroutes from "./src/routes/tdsTcs.routes.js"
 
@@ -54,6 +57,7 @@ const app = express();
 const prisma = new PrismaClient();
 
 // Middleware
+app.use(express.urlencoded({ extended: true }));
 
 app.use(cors());
 app.use(express.json());
@@ -88,6 +92,11 @@ app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
 app.use("/api", incomeVoucherRoutes);
 app.use("/api/contravouchers", contravouchersRoutes);
+
+app.use("/api/inventoryadjustment",inventoryadjustmentRoutes)
+app.use("/api/stocktransfers", stockTransferRoutes);
+
+
 app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
 app.use("/api/account", accountRoutes);
 app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
@@ -107,9 +116,11 @@ app.use("/api/vendors", vendorRoutes);
 app.use("/api/tax-entries",taxEntryRoutes);
 app.use("/api/accounts",accountsRoutes);
 app.use("/api/customers", customersRouter);
+
 app.use("/api/companysetting", companySettingsRoutes);
 app.use("/api/adminuser",adminuserRoutes)
 // app.use("/api/tds-tcs", tdsTcsroutes);
+
 
 
 
