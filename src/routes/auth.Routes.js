@@ -1,14 +1,15 @@
 // src/routes/auth.routes.js
 import { Router } from "express";
-import { companyLogin, myModules } from "../controllers/auth.controller.js";
+import { companyLogin, myModules, superadminLogin } from "../controllers/auth.controller.js";
 import { authCompany } from "../middlewares/authCompany.js";
 
 const router = Router();
 
-// Public route: Company login
+// Public routes
 router.post("/company-login", companyLogin);
+router.post("/superadmin-login", superadminLogin); // ✅ NEW
 
-// Protected route: Get modules assigned to the company's plan
+// Protected route
 router.get("/me/modules", authCompany, myModules);
 
 export default router;

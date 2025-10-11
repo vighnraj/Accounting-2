@@ -1,10 +1,11 @@
-// src/controllers/authController.js
+// src/controllers/auth.controller.js
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 const prisma = new PrismaClient();
 
+// ✅ Existing: Company Login
 export const companyLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -65,11 +66,11 @@ export const companyLogin = async (req, res) => {
   }
 };
 
+// ✅ Existing: Get Company Modules
 export const myModules = async (req, res) => {
   try {
-    const { company_id, plan_id } = req.user; // set by auth middleware
+    const { company_id, plan_id } = req.user;
 
-    // Fetch modules linked to the company's plan via plan_modules
     const planModules = await prisma.plan_modules.findMany({
       where: { plan_id: plan_id },
       include: {
@@ -105,5 +106,73 @@ export const myModules = async (req, res) => {
   } catch (error) {
     console.error("Fetch modules error:", error);
     return res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
+// ✅ NEW: Superadmin Login
+export const superadminLogin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
+
+    // Find user in platform_users table
+    const user = await prisma.platform_users.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        password_hash: true,
+        role: true,
+        status: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Check if user is superadmin
+    if (user.role !== "superadmin") {
+      return res.status(403).json({ message: "Access denied. Only superadmin can login here." });
+    }
+
+    if (user.status !== "Active") {
+      return res.status(403).json({ message: "Account is not active" });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      {
+        user_id: user.id,
+        role: user.role,
+        name: user.name,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "12h" }
+    );
+
+    return res.status(200).json({
+      message: "Superadmin login successful",
+      data: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+      token,
+    });
+  } catch (error) {
+    console.error("Superadmin login error:", error);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
