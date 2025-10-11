@@ -34,6 +34,12 @@ import productRoutes from "./src/routes/productroutes.js";
 import serviceRoutes from "./src/routes/serviceroutes.js";
 import platformUsersRoutes from "./src/routes/usersroutes.js";
 import roleTypesRoutes from "./src/routes/roletyperoutes.js";
+<<<<<<< HEAD
+import rolesRoutes from "./src/routes/roleroutes.js";
+import moduleRoutes from "./src/routes/modulesroutes.js"; 
+import permissionroutes from "./src/routes/permissionroutes.js"; 
+import vendorRoutes from "./src/routes/vendorsroutes.js";
+=======
 
 import taxEntryRoutes from "./src/routes/taxEntry.route.js";
 import accountsRoutes from "./src/routes/account.routes.js"
@@ -41,6 +47,7 @@ import customersRouter from "./src/routes/cutomers.routes.js";
 
 
 
+>>>>>>> 9c6cdfc550587e14f542a3280fbebbd7b409eca7
 // Config
 
 dotenv.config();
@@ -94,10 +101,17 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/platform-users", platformUsersRoutes);
 
 app.use("/api/role-types", roleTypesRoutes);
+<<<<<<< HEAD
+app.use("/api/roles", rolesRoutes);
+app.use("/api/modules", moduleRoutes); 
+app.use("/api/permissions", permissionroutes);
+app.use("/api/vendors", vendorRoutes);
+=======
 app.use("/api/tax-entries",taxEntryRoutes);
 app.use("/api/accounts",accountsRoutes);
 app.use("/api/customers", customersRouter);
 
+>>>>>>> 9c6cdfc550587e14f542a3280fbebbd7b409eca7
 
 // Root route
 app.get("/", (req, res) => {
