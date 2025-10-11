@@ -23,21 +23,8 @@ import ewaybillRoutes from "./src/routes/ewaybill.routes.js"
 
 import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
-<<<<<<< HEAD
 import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
 import stockTransferRoutes from './src/routes/stockTransfer.routes.js'
-=======
-import uomRoutes from "./src/routes/uomroutes.js";
-import unitDetailRoutes from "./src/routes/unitdetailroutes.js";
-import warehouseRoutes from "./src/routes/warehousesroutes.js";
-import itemCategoryRoutes from "./src/routes/itemcategoryroutes.js";
-
-import productRoutes from "./src/routes/productroutes.js";
-import serviceRoutes from "./src/routes/serviceroutes.js";
-import platformUsersRoutes from "./src/routes/usersroutes.js";
-import roleTypesRoutes from "./src/routes/roletyperoutes.js";
-
->>>>>>> 3a062ed6a8fc78b22ac012d46a69f2239073e8f0
 
 // Config
 
@@ -79,20 +66,9 @@ app.use("/api/expensevoucher", expenseVoucherRouter);
 app.use("/api/ewaybills",ewaybillRoutes);
 app.use("/api", incomeVoucherRoutes);
 app.use("/api/contravouchers", contravouchersRoutes);
-<<<<<<< HEAD
-app.use("/api/inventoryadjustment",inventoryadjustmentRoutes);
-app.use("/api/stocktrasnfer",stockTransferRoutes);
-=======
-app.use("/api/uoms", uomRoutes);
-app.use("/api/unit-details", unitDetailRoutes);
-app.use("/api/warehouses", warehouseRoutes);
-app.use("/api/item-categories", itemCategoryRoutes);
-app.use("/api/products", productRoutes); // ✅ NEW ROUTE
-app.use("/api/services", serviceRoutes);
-app.use("/api/platform-users", platformUsersRoutes);
+app.use("/api/inventoryadjustment",inventoryadjustmentRoutes)
+app.use("/api/stocktransfers", stockTransferRoutes);
 
-app.use("/api/role-types", roleTypesRoutes);
->>>>>>> 3a062ed6a8fc78b22ac012d46a69f2239073e8f0
 
 
 // Root route
