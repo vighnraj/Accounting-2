@@ -22,22 +22,26 @@ model users {
 }
 
 model subgroups {
-  id          Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   category_id Int?
-  name        String?  @db.VarChar(255)
-  created_at  DateTime @default(now()) @db.Timestamp(0)
+  name        String?    @db.VarChar(255)
+  created_at  DateTime   @default(now()) @db.Timestamp(0)
+  accounts    accounts[]
 }
 
 model accounts {
-  id               Int      @id @default(autoincrement())
+  id               Int        @id @default(autoincrement())
   subgroup_id      Int?
   company_id       Int?
-  account_name     String?  @db.VarChar(100)
-  has_bank_details String?  @db.VarChar(255)
-  account_number   String?  @db.VarChar(255)
-  ifsc_code        String?  @db.VarChar(20)
-  bank_name_branch String?  @db.VarChar(255)
-  created_at       DateTime @default(now()) @db.Timestamp(0)
+  account_name     String?    @db.VarChar(100)
+  has_bank_details String?    @db.VarChar(255)
+  account_number   String?    @db.VarChar(255)
+  ifsc_code        String?    @db.VarChar(20)
+  bank_name_branch String?    @db.VarChar(255)
+  created_at       DateTime   @default(now()) @db.Timestamp(0)
+  subgroups        subgroups? @relation(fields: [subgroup_id], references: [id])
+
+  @@index([subgroup_id], map: "accounts_subgroup_id_fkey")
 }
 
 model vouchers {
@@ -167,8 +171,7 @@ model customers {
   email               String?  @db.VarChar(150)
   credit_period       Int?
   gstin               String?  @db.VarChar(50)
-
-  enable_gst Boolean @default(false)  
+  enable_gst          Boolean  @default(false)
   created_at          DateTime @default(now()) @db.Timestamp(0)
 }
 
@@ -793,10 +796,6 @@ model transfers {
   notes                    String?          @db.Text
   created_at               DateTime         @default(now()) @db.Timestamp(0)
   transfer_items           transfer_items[]
-
-
-  
-  
 }
 
 model unit_details {
@@ -916,6 +915,7 @@ enum salesorder_draft_status {
   Final
 }
 
+
 model company_settings {
   id                BigInt        @id @default(autoincrement())
   company_name      String?       @db.VarChar(255)
@@ -942,6 +942,9 @@ model company_settings {
   @@index([state], map: "company_settings_state_idx")
   @@index([currency], map: "company_settings_currency_idx")
 }
+
+
+
 
 enum CountryCode {
   USA
@@ -974,5 +977,3 @@ enum CurrencyCode {
   SAR
   JPY
 }
-
-
