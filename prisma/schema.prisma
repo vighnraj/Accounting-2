@@ -22,22 +22,26 @@ model users {
 }
 
 model subgroups {
-  id          Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   category_id Int?
-  name        String?  @db.VarChar(255)
-  created_at  DateTime @default(now()) @db.Timestamp(0)
+  name        String?    @db.VarChar(255)
+  created_at  DateTime   @default(now()) @db.Timestamp(0)
+  accounts    accounts[]
 }
 
 model accounts {
-  id               Int      @id @default(autoincrement())
+  id               Int        @id @default(autoincrement())
   subgroup_id      Int?
   company_id       Int?
-  account_name     String?  @db.VarChar(100)
-  has_bank_details String?  @db.VarChar(255)
-  account_number   String?  @db.VarChar(255)
-  ifsc_code        String?  @db.VarChar(20)
-  bank_name_branch String?  @db.VarChar(255)
-  created_at       DateTime @default(now()) @db.Timestamp(0)
+  account_name     String?    @db.VarChar(100)
+  has_bank_details String?    @db.VarChar(255)
+  account_number   String?    @db.VarChar(255)
+  ifsc_code        String?    @db.VarChar(20)
+  bank_name_branch String?    @db.VarChar(255)
+  created_at       DateTime   @default(now()) @db.Timestamp(0)
+  subgroups        subgroups? @relation(fields: [subgroup_id], references: [id])
+
+  @@index([subgroup_id], map: "accounts_subgroup_id_fkey")
 }
 
 model vouchers {
@@ -167,7 +171,7 @@ model customers {
   email               String?  @db.VarChar(150)
   credit_period       Int?
   gstin               String?  @db.VarChar(50)
-  enable_gst          String?  @db.VarChar(255)
+  enable_gst          Boolean  @default(false)
   created_at          DateTime @default(now()) @db.Timestamp(0)
 }
 
@@ -381,7 +385,7 @@ model expensevoucher_items {
   narration       String?         @db.VarChar(255)
   expensevouchers expensevouchers @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_expensevoucher_items")
 
-  @@index([voucher_id], map: "fk_expensevoucher_items") 
+  @@index([voucher_id], map: "fk_expensevoucher_items")
 }
 
 model expensevouchers {
@@ -792,10 +796,6 @@ model transfers {
   notes                    String?          @db.Text
   created_at               DateTime         @default(now()) @db.Timestamp(0)
   transfer_items           transfer_items[]
-
-
-  
-  
 }
 
 model unit_details {
@@ -913,4 +913,67 @@ enum salesorder_payment_status {
 enum salesorder_draft_status {
   Draft
   Final
+}
+
+
+model company_settings {
+  id                BigInt        @id @default(autoincrement())
+  company_name      String?       @db.VarChar(255)
+  email             String?       @db.VarChar(255)
+  phone_number      String?       @db.VarChar(50)
+  address           String?       @db.Text
+  country           CountryCode?  // ← Enum
+  city              CityName?     // ← Enum
+  state             StateName?    // ← Enum
+  postal_code       String?       @db.VarChar(20)    // Keep as string — varies too much
+  currency          CurrencyCode? // ← Enum
+  gstin             String?       @db.VarChar(20)
+  company_icon      String?       @db.VarChar(500)
+  favicon           String?       @db.VarChar(500)
+  company_logo      String?       @db.VarChar(500)
+  company_dark_logo String?       @db.VarChar(500)
+  created_at        DateTime      @default(now()) @db.Timestamp(0)
+
+  @@index([company_name], map: "company_settings_company_name_idx")
+  @@index([email], map: "company_settings_email_idx")
+  @@index([gstin], map: "company_settings_gstin_idx")
+  @@index([country], map: "company_settings_country_idx")
+  @@index([city], map: "company_settings_city_idx")
+  @@index([state], map: "company_settings_state_idx")
+  @@index([currency], map: "company_settings_currency_idx")
+}
+
+
+
+
+enum CountryCode {
+  USA
+  India
+  UAE
+  France
+  Australia
+}
+
+enum CityName {
+  NewYork
+  Mumbai
+  Dubai
+  Paris
+}
+
+enum StateName {
+  Alaska
+  California
+  TamilNadu
+  Dubai
+}
+
+enum CurrencyCode {
+  USD
+  EUR
+  GBP
+  AED
+  INR
+  SAR
+  JPY
 }
