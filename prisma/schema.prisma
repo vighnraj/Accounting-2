@@ -25,11 +25,15 @@ model users {
 }
 
 model subgroups {
-  id          Int        @id @default(autoincrement())
-  category_id Int?
-  name        String?    @db.VarChar(255)
-  created_at  DateTime   @default(now()) @db.Timestamp(0)
-  accounts    accounts[]
+  id         Int          @id @default(autoincrement())
+  company_id Int?         // ✅ Links to the companies table
+  name       String       @db.VarChar(255) // ✅ Required
+  created_at DateTime     @default(now()) @db.Timestamp(0)
+
+  // Relations
+  company    companies?   @relation(fields: [company_id], references: [id], onDelete: Cascade) // ✅ Relation to company
+  categories categories[] @relation("SubgroupCategories") // ✅ Many-to-many relation
+  accounts   accounts[]
 }
 
 model accounts {
@@ -126,9 +130,14 @@ model plans {
 }
 
 model categories {
-  id         Int      @id @default(autoincrement())
-  name       String?  @db.VarChar(100)
-  created_at DateTime @default(now()) @db.Timestamp(0)
+  id         Int          @id @default(autoincrement())
+  company_id Int          // ✅ Links to the companies table
+  name       String       @db.VarChar(100) // ✅ Required
+  created_at DateTime     @default(now()) @db.Timestamp(0)
+
+  // Relations
+  company    companies    @relation(fields: [company_id], references: [id], onDelete: Cascade) // ✅ Relation to company
+  subgroups  subgroups[]  @relation("SubgroupCategories") // ✅ Many-to-many relation with subgroups
 }
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
@@ -349,6 +358,8 @@ model companies {
   adjustments   adjustments[]
   plans         plans             @relation(fields: [plan_id], references: [id], onUpdate: Restrict, map: "companies_ibfk_1")
   company_users company_users[]
+  categories  categories[]
+  subgroups   subgroups[]
 
   tax_entries tax_entries[]
   users       users[]

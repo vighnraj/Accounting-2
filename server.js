@@ -47,6 +47,8 @@ import accountsRoutes from "./src/routes/account.routes.js"
 import customersRouter from "./src/routes/cutomers.routes.js";
 
 import companySettingsRoutes from "./src/routes/companySetting.routes.js"
+import subgroups from "./src/routes/subgroup.routes.js"
+import categories from "./src/routes/categories.routes.js"
 // import tdsTcsroutes from "./src/routes/tdsTcs.routes.js"
 
 
@@ -119,6 +121,8 @@ app.use("/api/customers", customersRouter);
 
 app.use("/api/companysetting", companySettingsRoutes);
 app.use("/api/adminuser",adminuserRoutes)
+app.use("/api/subgroups", subgroups)
+app.use("/api/categories", categories);
 // app.use("/api/tds-tcs", tdsTcsroutes);
 
 

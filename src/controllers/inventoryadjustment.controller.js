@@ -24,6 +24,8 @@ export const createAdjustment = async (req, res) => {
       adjustment_items = [], // array of items
     } = req.body;
 
+    console.log("Received createAdjustment request:", req.body);
+
     // Validation
     if (!company_id || !voucher_no || !adjustment_type || !adjustment_date) {
       return res.status(400).json({
@@ -91,40 +93,66 @@ export const createAdjustment = async (req, res) => {
 };
 
 // ✅ Get All Adjustments (without product/warehouse includes)
+// export const getAllAdjustments = async (req, res) => {
+//   try {
+//     const adjustments = await prisma.adjustments.findMany({
+//       include: {
+//         adjustment_items: {
+//           // ✅ Removed product and warehouse includes
+//           // Only fetch basic adjustment_items data
+//         },
+//         companies: { select: { name: true } }, // assuming company_name exists
+//       },
+//       orderBy: { created_at: "desc" },
+//     });
+
+//     const formatted = adjustments.map((adj) => ({
+//       ...adj,
+//       id: toNumber(adj.id),
+//       company_id: toNumber(adj.company_id),
+//       adjustment_items: adj.adjustment_items.map((item) => ({
+//         ...item,
+//         id: toNumber(item.id),
+//         product_id: toNumber(item.product_id),
+//         warehouse_id: toNumber(item.warehouse_id),
+//         quantity: toNumber(item.quantity),
+//         rate: toNumber(item.rate),
+//       })),
+//     }));
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Adjustments fetched successfully",
+//       data: formatted,
+//     });
+//   } catch (error) {
+//     console.error("❌ Error fetching all adjustments:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch adjustments",
+//       error: error?.message || String(error) || "Unknown error",
+//     });
+//   }
+// };
+
 export const getAllAdjustments = async (req, res) => {
   try {
     const adjustments = await prisma.adjustments.findMany({
       include: {
-        adjustment_items: {
-          // ✅ Removed product and warehouse includes
-          // Only fetch basic adjustment_items data
-        },
-        companies: { select: { name: true } }, // assuming company_name exists
+        adjustment_items: true, // Include all items related to this adjustment
       },
-      orderBy: { created_at: "desc" },
+      orderBy: {
+        adjustment_date: "desc",
+      },
     });
-
-    const formatted = adjustments.map((adj) => ({
-      ...adj,
-      id: toNumber(adj.id),
-      company_id: toNumber(adj.company_id),
-      adjustment_items: adj.adjustment_items.map((item) => ({
-        ...item,
-        id: toNumber(item.id),
-        product_id: toNumber(item.product_id),
-        warehouse_id: toNumber(item.warehouse_id),
-        quantity: toNumber(item.quantity),
-        rate: toNumber(item.rate),
-      })),
-    }));
 
     return res.status(200).json({
       success: true,
       message: "Adjustments fetched successfully",
-      data: formatted,
+      data: adjustments,
     });
   } catch (error) {
-    console.error("❌ Error fetching all adjustments:", error);
+    console.error("❌ Error fetching adjustments:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to fetch adjustments",
@@ -132,6 +160,7 @@ export const getAllAdjustments = async (req, res) => {
     });
   }
 };
+
 
 // ✅ Get Adjustment By ID (without product/warehouse includes)
 export const getAdjustmentById = async (req, res) => {
@@ -211,7 +240,7 @@ export const getAdjustmentsByCompanyId = async (req, res) => {
         adjustment_items: {
           // ✅ Removed product and warehouse includes
         },
-        companies: { select: { company: true } },
+        companies: { select: { name: true } },
       },
       orderBy: { created_at: "desc" },
     });

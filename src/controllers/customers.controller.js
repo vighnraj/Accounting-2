@@ -79,7 +79,8 @@ export const createCustomer = async (req, res) => {
         balance_type,
         account_name,
         account_balance: parseFloat(account_balance),
-        creation_date: creation_date ? new Date(creation_date) : null,
+ 
+        creation_date: creation_date || null,
         bank_account_number,
         bank_ifsc,
         bank_name_branch,
@@ -164,12 +165,14 @@ export const updateCustomer = async (req, res) => {
       data.image = await uploadToCloudinary(req.files.image.tempFilePath);
     }
 
-    // Convert types
+    // Convert types — but NOT creation_date
     if (data.company_id) data.company_id = parseInt(data.company_id);
     if (data.account_balance) data.account_balance = parseFloat(data.account_balance);
     if (data.credit_period) data.credit_period = parseInt(data.credit_period);
     if (data.enable_gst !== undefined) data.enable_gst = Boolean(data.enable_gst);
-    if (data.creation_date) data.creation_date = new Date(data.creation_date);
+
+    // ✅ DO NOT convert creation_date to Date — keep as string!
+    // if (data.creation_date) data.creation_date = new Date(data.creation_date); ← REMOVE THIS
 
     const customer = await prisma.customers.update({
       where: { id: customerId },
@@ -182,7 +185,6 @@ export const updateCustomer = async (req, res) => {
     res.status(500).json({ status: false, message: "Failed to update customer" });
   }
 };
-
 // DELETE Customer
 export const deleteCustomer = async (req, res) => {
   try {

@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 // 🔹 Create Account
+// 🔹 Create Account
 export const createAccount = async (req, res) => {
   try {
     const {
@@ -14,7 +15,30 @@ export const createAccount = async (req, res) => {
       bank_name_branch,
     } = req.body;
 
-    await prisma.accounts.create({
+    // Optional: Validate company_id if it's required in your business logic
+    if (company_id) {
+      const company = await prisma.companies.findUnique({
+        where: { id: Number(company_id) }
+      });
+      if (!company) {
+        return res.status(400).json({ status: false, message: "Invalid company_id: Company not found" });
+      }
+    }
+
+    // ✅ Critical: Validate subgroup_id
+    if (subgroup_id) {
+      const subgroup = await prisma.subgroups.findUnique({
+        where: { id: Number(subgroup_id) }
+      });
+      if (!subgroup) {
+        return res.status(400).json({ status: false, message: "Invalid subgroup_id: Subgroup not found" });
+      }
+    } else {
+      // If your schema requires `subgroup_id` (NOT NULL), this should be an error
+      // Check your Prisma schema: is `subgroup_id` optional (`Int?`) or required (`Int`)?
+    }
+
+    const newAccount = await prisma.accounts.create({
       data: {
         company_id: company_id ? Number(company_id) : null,
         subgroup_id: subgroup_id ? Number(subgroup_id) : null,
@@ -26,12 +50,24 @@ export const createAccount = async (req, res) => {
       },
     });
 
-    res
-      .status(201)
-      .json({ status: true, message: "Account created successfully" });
+    res.status(201).json({
+      status: true,
+      message: "Account created successfully",
+      data: newAccount,
+    });
   } catch (error) {
     console.error("Create Account Error:", error);
-    res.status(500).json({ status: false, message: error.message });
+
+    // Handle specific Prisma errors
+    if (error.code === 'P2003') {
+      // Foreign key constraint failed
+      return res.status(400).json({
+        status: false,
+        message: "Foreign key violation: Please check if subgroup_id or company_id exists."
+      });
+    }
+
+    res.status(500).json({ status: false, message: "Internal server error" });
   }
 };
 
