@@ -1,8 +1,12 @@
+// src/controllers/account.controller.js
+
 import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
-// 🔹 Create Account
-// 🔹 Create Account
+/**
+ * ✅ Create Account
+ * POST /api/accounts
+ */
 export const createAccount = async (req, res) => {
   try {
     const {
@@ -14,207 +18,288 @@ export const createAccount = async (req, res) => {
       ifsc_code,
       bank_name_branch,
     } = req.body;
-
-    // Optional: Validate company_id if it's required in your business logic
-    if (company_id) {
-      const company = await prisma.companies.findUnique({
-        where: { id: Number(company_id) }
+    
+    const companyId = parseInt(company_id);
+      
+    // Validation
+    if (!account_name || !subgroup_id || !companyId) {
+      return res.status(400).json({
+        success: false,
+        message: "Account name, subgroup_id, and company_id are required",
       });
-      if (!company) {
-        return res.status(400).json({ status: false, message: "Invalid company_id: Company not found" });
-      }
-    }
-
-    // ✅ Critical: Validate subgroup_id
-    if (subgroup_id) {
-      const subgroup = await prisma.subgroups.findUnique({
-        where: { id: Number(subgroup_id) }
-      });
-      if (!subgroup) {
-        return res.status(400).json({ status: false, message: "Invalid subgroup_id: Subgroup not found" });
-      }
-    } else {
-      // If your schema requires `subgroup_id` (NOT NULL), this should be an error
-      // Check your Prisma schema: is `subgroup_id` optional (`Int?`) or required (`Int`)?
     }
 
     const newAccount = await prisma.accounts.create({
       data: {
-        company_id: company_id ? Number(company_id) : null,
-        subgroup_id: subgroup_id ? Number(subgroup_id) : null,
-        account_name: account_name || null,
-        has_bank_details: has_bank_details || "0",
-        account_number: account_number || null,
-        ifsc_code: ifsc_code || null,
-        bank_name_branch: bank_name_branch || null,
+        company_id: companyId,
+        subgroup_id,
+        account_name,
+        has_bank_details: has_bank_details || "No",
+        account_number,
+        ifsc_code,
+        bank_name_branch,
       },
     });
 
     res.status(201).json({
-      status: true,
+      success: true,
       message: "Account created successfully",
       data: newAccount,
     });
   } catch (error) {
     console.error("Create Account Error:", error);
-
-    // Handle specific Prisma errors
-    if (error.code === 'P2003') {
-      // Foreign key constraint failed
-      return res.status(400).json({
-        status: false,
-        message: "Foreign key violation: Please check if subgroup_id or company_id exists."
-      });
-    }
-
-    res.status(500).json({ status: false, message: "Internal server error" });
+    res.status(500).json({
+      success: false,
+      message: "Failed to create account",
+      error: error.message,
+    });
   }
 };
 
-// 🔹 Get All Accounts (with subgroup + company)
+/**
+ * ✅ Get All Accounts (Optionally by company)
+ * GET /api/accounts?company_id=1
+ */
 export const getAllAccounts = async (req, res) => {
   try {
+    const { company_id } = req.query;
+
+    const whereClause = {
+      deleted_at: null,
+      ...(company_id ? { company_id: Number(company_id) } : {}),
+    };
+
     const accounts = await prisma.accounts.findMany({
+      where: whereClause,
       include: {
-        // Assuming relations exist in schema
-        // e.g. subgroups and companies models
-        subgroups: true,
-        companies: true,
+        subgroups: {
+          select: { id: true, name: true },
+        },
+        company: {
+          select: { id: true, name: true },
+        },
       },
+      orderBy: { id: "desc" },
     });
 
     res.json({
-      status: true,
+      success: true,
       message: "Accounts fetched successfully",
       data: accounts,
     });
   } catch (error) {
     console.error("Get All Accounts Error:", error);
-    res.status(500).json({ status: false, message: error.message });
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch accounts",
+      error: error.message,
+    });
   }
 };
 
-// 🔹 Get Account by ID
+/**
+ * ✅ Get Accounts by Subgroup
+ * GET /api/accounts/subgroup/:subgroup_id
+ */
+export const getAccountsBySubgroup = async (req, res) => {
+  try {
+    const { subgroup_id } = req.params;
+
+    const accounts = await prisma.accounts.findMany({
+      where: {
+        subgroup_id: Number(subgroup_id),
+        deleted_at: null,
+      },
+      orderBy: { id: "desc" },
+    });
+
+    res.json({
+      success: true,
+      message: "Accounts fetched successfully by subgroup",
+      data: accounts,
+    });
+  } catch (error) {
+    console.error("Get Accounts by Subgroup Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch accounts by subgroup",
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * ✅ Get Accounts by Subgroup ID (optionally filter by company_id)
+ */
+
+
+/**
+ * ✅ Get Single Account
+ * GET /api/accounts/:id
+ */
 export const getAccountById = async (req, res) => {
   try {
     const { id } = req.params;
-
     const account = await prisma.accounts.findUnique({
       where: { id: Number(id) },
       include: {
-        subgroups: true,
+        subgroups: { select: { id: true, name: true } },
+        company: { select: { id: true, name: true } },
       },
     });
 
     if (!account) {
-      return res
-        .status(404)
-        .json({ status: false, message: "Account not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Account not found",
+      });
     }
 
     res.json({
-      status: true,
+      success: true,
       message: "Account fetched successfully",
       data: account,
     });
   } catch (error) {
     console.error("Get Account By ID Error:", error);
-    res.status(500).json({ status: false, message: error.message });
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch account",
+      error: error.message,
+    });
   }
 };
 
-// 🔹 Get Accounts by Company
-export const getAccountByCompany = async (req, res) => {
+
+
+/**
+ * ✅ Get Accounts by Company ID
+ * GET /api/accounts/company/:company_id
+ */
+export const getAccountsByCompany = async (req, res) => {
   try {
     const { company_id } = req.params;
 
     if (!company_id) {
-      return res
-        .status(400)
-        .json({ status: false, message: "company_id is required" });
-    }
-
-    const accounts = await prisma.accounts.findMany({
-      where: { company_id: Number(company_id) },
-      include: {
-        subgroups: true,
-      },
-    });
-
-    if (!accounts.length) {
-      return res.status(404).json({
-        status: false,
-        message: "No accounts found for this company",
+      return res.status(400).json({
+        success: false,
+        message: "company_id is required",
       });
     }
 
+    const accounts = await prisma.accounts.findMany({
+      where: {
+        company_id: Number(company_id),
+        deleted_at: null,
+      },
+      include: {
+        subgroups: { select: { id: true, name: true } },
+        company: { select: { id: true, name: true } },
+      },
+      orderBy: { id: "desc" },
+    });
+
     res.json({
-      status: true,
-      message: "Accounts fetched successfully",
+      success: true,
+      message: `Accounts fetched successfully for company ID ${company_id}`,
       data: accounts,
     });
   } catch (error) {
-    console.error("Get Account By Company Error:", error);
-    res.status(500).json({ status: false, message: error.message });
+    console.error("Get Accounts by Company Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch accounts by company",
+      error: error.message,
+    });
   }
 };
 
-// 🔹 Update Account
+
+
+/**
+ * ✅ Update Account
+ * PUT /api/accounts/:id
+ */
 export const updateAccount = async (req, res) => {
   try {
     const { id } = req.params;
     const {
-      subgroup_id,
       account_name,
       has_bank_details,
       account_number,
       ifsc_code,
       bank_name_branch,
-      company_id,
     } = req.body;
 
-    const updated = await prisma.accounts.update({
+    const accountExists = await prisma.accounts.findUnique({
+      where: { id: Number(id) },
+    });
+
+    if (!accountExists) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Account not found" });
+    }
+
+    const updatedAccount = await prisma.accounts.update({
       where: { id: Number(id) },
       data: {
-        subgroup_id: subgroup_id ? Number(subgroup_id) : null,
-        company_id: company_id ? Number(company_id) : null,
-        account_name: account_name || null,
-        has_bank_details: has_bank_details || "0",
-        account_number: account_number || null,
-        ifsc_code: ifsc_code || null,
-        bank_name_branch: bank_name_branch || null,
+        account_name,
+        has_bank_details,
+        account_number,
+        ifsc_code,
+        bank_name_branch,
       },
     });
 
-    res.json({ status: true, message: "Account updated successfully", data: updated });
+    res.json({
+      success: true,
+      message: "Account updated successfully",
+      data: updatedAccount,
+    });
   } catch (error) {
     console.error("Update Account Error:", error);
-    if (error.code === "P2025") {
-      return res
-        .status(404)
-        .json({ status: false, message: "Account not found" });
-    }
-    res.status(500).json({ status: false, message: error.message });
+    res.status(500).json({
+      success: false,
+      message: "Failed to update account",
+      error: error.message,
+    });
   }
 };
 
-// 🔹 Delete Account
+/**
+ * ✅ Soft Delete Account
+ * DELETE /api/accounts/:id
+ */
 export const deleteAccount = async (req, res) => {
   try {
     const { id } = req.params;
 
-    await prisma.accounts.delete({
+    const accountExists = await prisma.accounts.findUnique({
       where: { id: Number(id) },
     });
 
-    res.json({ status: true, message: "Account deleted successfully" });
-  } catch (error) {
-    console.error("Delete Account Error:", error);
-    if (error.code === "P2025") {
+    if (!accountExists) {
       return res
         .status(404)
-        .json({ status: false, message: "Account not found" });
+        .json({ success: false, message: "Account not found" });
     }
-    res.status(500).json({ status: false, message: error.message });
+
+    await prisma.accounts.update({
+      where: { id: Number(id) },
+      data: { deleted_at: new Date() },
+    });
+
+    res.json({
+      success: true,
+      message: "Account deleted successfully (soft delete)",
+    });
+  } catch (error) {
+    console.error("Delete Account Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to delete account",
+      error: error.message,
+    });
   }
 };

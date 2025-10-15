@@ -1,23 +1,22 @@
-import { Router } from "express";
+import express from "express";
 import {
   createAccount,
   getAllAccounts,
+  getAccountsBySubgroup,
   getAccountById,
   updateAccount,
   deleteAccount,
-  getAccountByCompany,
+  getAccountsByCompany,
 } from "../controllers/account.controller.js";
 
-const router = Router();
+const router = express.Router();
 
-// 🔹 Routes
 router.post("/", createAccount);
 router.get("/", getAllAccounts);
+router.get("/subgroup/:subgroup_id", getAccountsBySubgroup);
+router.get("/company/:company_id", getAccountsByCompany);
 router.get("/:id", getAccountById);
-router.patch("/:id", updateAccount);
+router.put("/:id", updateAccount);
 router.delete("/:id", deleteAccount);
-router.get("/getAccountByCompany/:company_id", getAccountByCompany);
-
-
 
 export default router;

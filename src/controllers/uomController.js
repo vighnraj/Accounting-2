@@ -13,7 +13,7 @@ const toNumber = (val) => {
 // ✅ Create UOM
 export const createUOM = async (req, res) => {
   try {
-    const { company_id, unit_name } = req.body;A
+    const { company_id, unit_name } = req.body;
 
     if (!company_id || !unit_name) {
       return res.status(400).json({

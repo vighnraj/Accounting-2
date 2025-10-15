@@ -19,7 +19,7 @@ import companyroutes from "./src/routes/companies.Routes.js"
 import companyUser from "./src/routes/companyUsers.routes.js"
 import voucherRoutes from "./src/routes/voucher.routes.js";
 import expenseVoucherRouter from './src/routes/expensevoucher.Routes.js'
-import incomeVoucherRoutes from './src/routes/incomeVoucherRoutes.js'
+
 import contravouchersRoutes from './src/routes/contraVoucher.routes.js'
 import inventoryadjustmentRoutes from './src/routes/inventoryadjustment.Routes.js'
 
@@ -48,7 +48,10 @@ import customersRouter from "./src/routes/cutomers.routes.js";
 
 import companySettingsRoutes from "./src/routes/companySetting.routes.js"
 import subgroups from "./src/routes/subgroup.routes.js"
-import categories from "./src/routes/categories.routes.js"
+import salesOrderRoutes from "./src/routes/salesorder.routes.js"
+import categoriesroutes from "./src/routes/category.routes.js"
+import incomeVoucherRoutes from "./src/routes/incomeVoucherRoutes.js"
+import transactionroutes from "./src/routes/transaction.routes.js"
 // import tdsTcsroutes from "./src/routes/tdsTcs.routes.js"
 
 
@@ -92,7 +95,7 @@ app.use("/api/companies",companyroutes)
 app.use("/api/company-users",companyUser)
 app.use("/api/voucher", voucherRoutes);
 app.use("/api/expensevoucher", expenseVoucherRouter);
-app.use("/api", incomeVoucherRoutes);
+
 app.use("/api/contravouchers", contravouchersRoutes);
 
 app.use("/api/inventoryadjustment",inventoryadjustmentRoutes)
@@ -116,13 +119,15 @@ app.use("/api/modules", moduleRoutes);
 app.use("/api/permissions", permissionroutes);
 app.use("/api/vendors", vendorRoutes);
 app.use("/api/tax-entries",taxEntryRoutes);
-app.use("/api/accounts",accountsRoutes);
 app.use("/api/customers", customersRouter);
 
 app.use("/api/companysetting", companySettingsRoutes);
 app.use("/api/adminuser",adminuserRoutes)
 app.use("/api/subgroups", subgroups)
-app.use("/api/categories", categories);
+app.use('/api/salesorder', salesOrderRoutes);
+app.use("/api/categories", categoriesroutes);
+app.use("/api/income-vouchers", incomeVoucherRoutes);
+app.use("/api/transactions", transactionroutes);
 // app.use("/api/tds-tcs", tdsTcsroutes);
 
 

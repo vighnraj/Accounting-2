@@ -14,7 +14,7 @@ const router = Router();
 router.post("/", createVendor);
 router.get("/", getAllVendors);
 router.get("/:id", getVendorById);
-router.get("/getVendorsByCompany/:company_id", getVendorsByCompany);
+router.get("/company/:company_id", getVendorsByCompany);
 router.put("/:id", updateVendor);
 router.delete("/:id", deleteVendor);
 

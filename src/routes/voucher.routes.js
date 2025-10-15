@@ -24,7 +24,7 @@ router.post("/", createVoucher);
 
 // कंपनी के सभी वाउचर प्राप्त करें
 
-router.get("/getVouchersByCompanyId/:companyId", getVouchersByCompany);
+router.get("/company/:companyId", getVouchersByCompany);
 
 // आईडी से वाउचर प्राप्त करें
 router.get("/:id", getVoucherById);

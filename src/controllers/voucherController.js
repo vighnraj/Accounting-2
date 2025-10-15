@@ -1,4 +1,6 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Prisma } from "@prisma/client";
+
+
 import cloudinary from "cloudinary";
 import fs from "fs";
 
@@ -83,7 +85,7 @@ export const createVoucher = async (req, res) => {
           vendor_id: vendor_id ? Number(vendor_id) : null,
           notes,
           transfer_amount: transfer_amount
-            ? new prisma.Prisma.Decimal(transfer_amount)
+            ? new Prisma.Decimal(transfer_amount)
             : null,
           logo_url: logoUrl,
           signature_url: signatureUrl,
@@ -93,18 +95,18 @@ export const createVoucher = async (req, res) => {
 
       // Insert Items
       if (parsedItems.length > 0) {
-        await tx.voucherItem.createMany({
+        await tx.voucher_items.createMany({
           data: parsedItems.map((i) => ({
             voucher_id: voucher.id,
             item_name: i.item_name,
             description: i.description,
             hsn_code: i.hsn_code,
-            quantity: new prisma.Prisma.Decimal(i.quantity || 0),
-            rate: new prisma.Prisma.Decimal(i.rate || 0),
-            amount: new prisma.Prisma.Decimal(i.amount || 0),
+            quantity: new Prisma.Decimal(i.quantity || 0),
+            rate: new Prisma.Decimal(i.rate || 0),
+            amount: new Prisma.Decimal(i.amount || 0),
             tax_type: i.tax_type || "None",
-            tax_rate: new prisma.Prisma.Decimal(i.tax_rate || 0),
-            tax_amount: new prisma.Prisma.Decimal(i.tax_amount || 0),
+            tax_rate: new Prisma.Decimal(i.tax_rate || 0),
+            tax_amount: new Prisma.Decimal(i.tax_amount || 0),
           })),
         });
       }
@@ -248,7 +250,7 @@ export const updateVoucher = async (req, res) => {
           vendor_id: vendor_id ? Number(vendor_id) : null,
           notes,
           transfer_amount: transfer_amount
-            ? new prisma.Prisma.Decimal(transfer_amount)
+            ? new Prisma.Decimal(transfer_amount) // ✅ Fixed here
             : null,
           status: status || "Pending",
           logo_url: logoUrl ?? undefined,
@@ -257,20 +259,20 @@ export const updateVoucher = async (req, res) => {
       });
 
       // Replace items
-      await tx.voucherItem.deleteMany({ where: { voucher_id: Number(id) } });
+      await tx.voucher_items.deleteMany({ where: { voucher_id: Number(id) } }); // ✅ Also fixed model name below
       if (parsedItems.length > 0) {
-        await tx.voucherItem.createMany({
+        await tx.voucher_items.createMany({ // ✅ Use `voucher_items`, not `voucherItem`
           data: parsedItems.map((i) => ({
             voucher_id: Number(id),
             item_name: i.item_name,
             description: i.description,
             hsn_code: i.hsn_code,
-            quantity: new prisma.Prisma.Decimal(i.quantity || 0),
-            rate: new prisma.Prisma.Decimal(i.rate || 0),
-            amount: new prisma.Prisma.Decimal(i.amount || 0),
+            quantity: new Prisma.Decimal(i.quantity || 0), // ✅ Fixed
+            rate: new Prisma.Decimal(i.rate || 0),        // ✅ Fixed
+            amount: new Prisma.Decimal(i.amount || 0),    // ✅ Fixed
             tax_type: i.tax_type || "None",
-            tax_rate: new prisma.Prisma.Decimal(i.tax_rate || 0),
-            tax_amount: new prisma.Prisma.Decimal(i.tax_amount || 0),
+            tax_rate: new Prisma.Decimal(i.tax_rate || 0), // ✅ Fixed
+            tax_amount: new Prisma.Decimal(i.tax_amount || 0), // ✅ Fixed
           })),
         });
       }

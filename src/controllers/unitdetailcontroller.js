@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 const toNumber = (val) => {
-  if (val == null) return null; // Use null for optional fields
+  if (val == null) return null;
   if (typeof val === 'object' && typeof val.toNumber === 'function') {
     return val.toNumber();
   }
@@ -12,16 +12,13 @@ const toNumber = (val) => {
 // ✅ Get All Unit Details (with UOM & Company names — manually joined)
 export const getAllUnitDetails = async (req, res) => {
   try {
-    // 1. Fetch all unit_details
     const unitDetails = await prisma.unit_details.findMany({
       orderBy: { id: 'desc' },
     });
 
-    // 2. Extract unique IDs
     const uomIds = [...new Set(unitDetails.map(ud => ud.uom_id).filter(id => id !== null))];
     const companyIds = [...new Set(unitDetails.map(ud => ud.company_id).filter(id => id !== null))];
 
-    // 3. Fetch related uoms and companies in parallel
     const [uoms, companies] = await Promise.all([
       uomIds.length > 0 
         ? prisma.uoms.findMany({ 
@@ -37,11 +34,9 @@ export const getAllUnitDetails = async (req, res) => {
         : Promise.resolve([])
     ]);
 
-    // 4. Create lookup maps
     const uomMap = new Map(uoms.map(u => [u.id, u.unit_name]));
     const companyMap = new Map(companies.map(c => [c.id, c.name]));
 
-    // 5. Format response
     const formattedData = unitDetails.map(ud => ({
       id: toNumber(ud.id),
       company_id: ud.company_id ? toNumber(ud.company_id) : null,
@@ -67,7 +62,7 @@ export const getAllUnitDetails = async (req, res) => {
   }
 };
 
-// ✅ Get Unit Detail By ID (fixed)
+// ✅ Get Unit Detail By ID
 export const getUnitDetailById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -85,7 +80,6 @@ export const getUnitDetailById = async (req, res) => {
       return res.status(404).json({ success: false, message: "Unit Detail not found" });
     }
 
-    // Fetch related uom and company (if IDs exist)
     const promises = [];
     if (unitDetail.uom_id) {
       promises.push(prisma.uoms.findUnique({
@@ -130,7 +124,7 @@ export const getUnitDetailById = async (req, res) => {
   }
 };
 
-// ✅ Get Unit Details By Company ID (fixed)
+// ✅ Get Unit Details By Company ID
 export const getUnitDetailsByCompanyId = async (req, res) => {
   try {
     const { company_id } = req.params;
@@ -145,7 +139,6 @@ export const getUnitDetailsByCompanyId = async (req, res) => {
       orderBy: { id: 'desc' },
     });
 
-    // Get all uom_ids
     const uomIds = [...new Set(unitDetails.map(ud => ud.uom_id).filter(id => id !== null))];
     let uomMap = new Map();
     if (uomIds.length > 0) {
@@ -180,23 +173,61 @@ export const getUnitDetailsByCompanyId = async (req, res) => {
   }
 };
 
-// ✅ Create Unit Detail (unchanged – already correct)
+// ✅ Create Unit Detail — WITH VALIDATION
 export const createUnitDetail = async (req, res) => {
   try {
     const { company_id, uom_id, weight_per_unit } = req.body;
 
-    if (!company_id || !uom_id || !weight_per_unit) {
+    // Basic presence check
+    if (company_id == null || uom_id == null || weight_per_unit == null) {
       return res.status(400).json({
         success: false,
         message: "Company ID, UOM ID, and Weight Per Unit are required",
       });
     }
 
+    const companyIdNum = toNumber(company_id);
+    const uomIdNum = toNumber(uom_id);
+
+    // Validate company exists
+    const companyExists = await prisma.companies.findUnique({
+      where: { id: companyIdNum },
+      select: { id: true }
+    });
+
+    if (!companyExists) {
+      return res.status(400).json({
+        success: false,
+        message: "Company not found"
+      });
+    }
+
+    // Validate UOM exists and belongs to the same company
+    const uom = await prisma.uoms.findUnique({
+      where: { id: uomIdNum },
+      select: { id: true, company_id: true }
+    });
+
+    if (!uom) {
+      return res.status(400).json({
+        success: false,
+        message: "UOM not found"
+      });
+    }
+
+    if (toNumber(uom.company_id) !== companyIdNum) {
+      return res.status(400).json({
+        success: false,
+        message: "UOM does not belong to the specified company"
+      });
+    }
+
+    // Create unit detail
     const newUnitDetail = await prisma.unit_details.create({
       data: {
-        company_id: toNumber(company_id),
-        uom_id: toNumber(uom_id),
-        weight_per_unit,
+        company_id: companyIdNum,
+        uom_id: uomIdNum,
+        weight_per_unit: Number(weight_per_unit),
       },
     });
 
@@ -221,7 +252,7 @@ export const createUnitDetail = async (req, res) => {
   }
 };
 
-// ✅ Update Unit Detail (unchanged – already correct)
+// ✅ Update Unit Detail
 export const updateUnitDetail = async (req, res) => {
   try {
     const { id } = req.params;
@@ -237,11 +268,31 @@ export const updateUnitDetail = async (req, res) => {
       return res.status(404).json({ success: false, message: "Unit Detail not found" });
     }
 
+    // If uom_id is being updated, validate it
+    if (uom_id !== undefined) {
+      const uomIdNum = toNumber(uom_id);
+      const uom = await prisma.uoms.findUnique({
+        where: { id: uomIdNum },
+        select: { company_id: true }
+      });
+
+      if (!uom) {
+        return res.status(400).json({ success: false, message: "UOM not found" });
+      }
+
+      if (toNumber(uom.company_id) !== existing.company_id) {
+        return res.status(400).json({
+          success: false,
+          message: "UOM must belong to the same company as the Unit Detail"
+        });
+      }
+    }
+
     const updated = await prisma.unit_details.update({
       where: { id: unitDetailId },
       data: {
         uom_id: uom_id !== undefined ? toNumber(uom_id) : undefined,
-        weight_per_unit: weight_per_unit !== undefined ? weight_per_unit : undefined,
+        weight_per_unit: weight_per_unit !== undefined ? Number(weight_per_unit) : undefined,
       },
     });
 
@@ -266,7 +317,7 @@ export const updateUnitDetail = async (req, res) => {
   }
 };
 
-// ✅ Delete Unit Detail (unchanged – already correct)
+// ✅ Delete Unit Detail
 export const deleteUnitDetail = async (req, res) => {
   try {
     const { id } = req.params;

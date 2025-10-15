@@ -1,3 +1,4 @@
+// src/routes/contraVoucher.routes.js
 import express from "express";
 import {
   createContraVoucher,
@@ -5,16 +6,17 @@ import {
   getContraVoucherById,
   updateContraVoucher,
   deleteContraVoucher,
-  getAccounts
+  getAccounts,
 } from "../controllers/contraVoucherController.js";
 
 const router = express.Router();
 
-router.get("/accounts", getAccounts);
-router.post("/contra-vouchers", createContraVoucher);
-router.get("/contra-vouchers", getAllContraVouchers);
-router.get("/contra-vouchers/:id", getContraVoucherById);
-router.put("/contra-vouchers/:id", updateContraVoucher);
-router.delete("/contra-vouchers/:id", deleteContraVoucher);
+// ✅ Remove "/contra-vouchers" prefix from all routes
+router.get("/accounts", getAccounts);          // → /api/contravouchers/accounts
+router.post("/", createContraVoucher);         // → /api/contravouchers
+router.get("/", getAllContraVouchers);         // → /api/contravouchers
+router.get("/:id", getContraVoucherById);      // → /api/contravouchers/1
+router.put("/:id", updateContraVoucher);       // → /api/contravouchers/1
+router.delete("/:id", deleteContraVoucher);    // → /api/contravouchers/1
 
 export default router;

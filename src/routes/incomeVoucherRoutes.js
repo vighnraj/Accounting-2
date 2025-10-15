@@ -1,16 +1,23 @@
-import express from "express";
-import { 
-  createIncomeVoucher, 
-  getIncomeVouchersByCompany, 
+import { Router } from "express";
+import {
+  createIncomeVoucher,
+  getIncomeVouchersByCompany,
   patchIncomeVoucher,
-  deleteIncomeVoucher 
+  deleteIncomeVoucher
 } from "../controllers/incomeVoucherController.js";
 
-const router = express.Router();
+const router = Router();
 
-router.post("/income-vouchers", createIncomeVoucher);                     
-router.get("/income-vouchers/company/:company_id", getIncomeVouchersByCompany);
-router.patch("/income-vouchers/:id", patchIncomeVoucher);
-router.delete("/income-vouchers/:id", deleteIncomeVoucher);   // 🔹 Full Update
+// 🔹 Create a new income voucher
+router.post("/", createIncomeVoucher);
+
+// 🔹 Get all income vouchers for a specific company
+router.get("/company/:company_id", getIncomeVouchersByCompany);
+
+// 🔹 Update an income voucher (partial update)
+router.patch("/:id", patchIncomeVoucher);
+
+// 🔹 Delete an income voucher
+router.delete("/:id", deleteIncomeVoucher);
 
 export default router;
