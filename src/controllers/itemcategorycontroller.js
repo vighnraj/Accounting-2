@@ -53,27 +53,21 @@ export const createItemCategory = async (req, res) => {
 // ✅ Get All Item Categories (with company name)
 export const getAllCategoryItem = async (req, res) => {
   try {
-    // Fetch all item categories
     const itemCategories = await prisma.item_category.findMany({
       orderBy: { id: 'desc' },
     });
 
-    // Extract unique company IDs
     const companyIds = [...new Set(itemCategories.map(ic => ic.company_id).filter(id => id !== null))];
 
-    // Fetch company names in one query
     let companiesMap = new Map();
     if (companyIds.length > 0) {
       const companies = await prisma.companies.findMany({
         where: { id: { in: companyIds } },
         select: { id: true, name: true }
       });
-      companies.forEach(c => {
-        companiesMap.set(c.id, c.name);
-      });
+      companies.forEach(c => companiesMap.set(c.id, c.name));
     }
 
-    // Format response with company names
     const formattedData = itemCategories.map(ic => ({
       id: toNumber(ic.id),
       company_id: ic.company_id ? toNumber(ic.company_id) : null,
@@ -92,6 +86,65 @@ export const getAllCategoryItem = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to fetch item categories",
+      error: error.message,
+    });
+  }
+};
+
+// ✅ Get Item Categories by company_id
+export const getItemCategoriesByCompanyId = async (req, res) => {
+  try {
+    const { company_id } = req.params;
+
+    const companyIdNum = toNumber(company_id);
+    if (isNaN(companyIdNum)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid company_id. Must be a number.",
+      });
+    }
+
+    // Fetch categories for this company
+    const itemCategories = await prisma.item_category.findMany({
+      where: { company_id: companyIdNum },
+      orderBy: { id: 'desc' },
+    });
+
+    // Early return if none found
+    if (itemCategories.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: `No item categories found for company ID ${companyIdNum}`,
+        data: [],
+      });
+    }
+
+    // Get company name once
+    const company = await prisma.companies.findUnique({
+      where: { id: companyIdNum },
+      select: { name: true },
+    });
+
+    const companyName = company?.name || null;
+
+    const formattedData = itemCategories.map(ic => ({
+      id: toNumber(ic.id),
+      company_id: toNumber(ic.company_id),
+      item_category_name: ic.item_category_name,
+      created_at: ic.created_at,
+      company_name: companyName,
+    }));
+
+    return res.status(200).json({
+      success: true,
+      message: `Item categories for company ID ${companyIdNum} retrieved successfully`,
+      data: formattedData,
+    });
+  } catch (error) {
+    console.error("Error fetching item categories by company_id:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch item categories by company",
       error: error.message,
     });
   }
