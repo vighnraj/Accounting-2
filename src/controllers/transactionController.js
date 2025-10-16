@@ -12,6 +12,53 @@ const toNumber = (val) => {
   return Number(val);
 };
 
+// Helper: Enrich transactions with related names (Customer/Vendor/Account)
+const enrichTransactions = async (transactions) => {
+  const customerIds = [];
+  const vendorIds = [];
+  const accountIds = [];
+
+  transactions.forEach(txn => {
+    if (txn.from_type === 'Customer' && txn.from_id) customerIds.push(txn.from_id);
+    if (txn.from_type === 'Vendor' && txn.from_id) vendorIds.push(txn.from_id);
+    if (txn.from_type === 'Account' && txn.from_id) accountIds.push(txn.from_id);
+  });
+
+  const [customers, vendors, accounts] = await Promise.all([
+    customerIds.length
+      ? prisma.customers.findMany({ where: { id: { in: customerIds } }, select: { id: true, name_english: true } })
+      : [],
+    vendorIds.length
+      ? prisma.vendors.findMany({ where: { id: { in: vendorIds } }, select: { id: true, name_english: true } })
+      : [],
+    accountIds.length
+      ? prisma.accounts.findMany({ where: { id: { in: accountIds } }, select: { id: true, account_name: true } })
+      : [],
+  ]);
+
+  const customerMap = new Map(customers.map(c => [c.id, c.name_english]));
+  const vendorMap = new Map(vendors.map(v => [v.id, v.name_english]));
+  const accountMap = new Map(accounts.map(a => [a.id, a.account_name]));
+
+  return transactions.map(txn => {
+    let fromField = {};
+    if (txn.from_type === 'Customer') {
+      fromField.from_customer_name = customerMap.get(txn.from_id) || null;
+    } else if (txn.from_type === 'Vendor') {
+      fromField.from_vendor_name = vendorMap.get(txn.from_id) || null;
+    } else if (txn.from_type === 'Account') {
+      fromField.from_account_name = accountMap.get(txn.from_id) || null;
+    }
+
+    return {
+      ...txn,
+      amount: toNumber(txn.amount),
+      company_name: txn.company?.name || null,
+      ...fromField,
+    };
+  });
+};
+
 // ✅ Create Transaction
 export const createTransaction = async (req, res) => {
   try {
@@ -28,7 +75,6 @@ export const createTransaction = async (req, res) => {
       note
     } = req.body;
 
-    // Auto-generate transaction_id
     const transaction_id = "TXN" + Date.now();
 
     const newTransaction = await prisma.transactions.create({
@@ -62,84 +108,21 @@ export const createTransaction = async (req, res) => {
   }
 };
 
-// ✅ Get All Transactions (with joins for company, customer/vendor/account)
+// ✅ Get All Transactions
 export const getAllTransactions = async (req, res) => {
   try {
     const transactions = await prisma.transactions.findMany({
       include: {
-        company: {
-          select: { name: true },
-        },
+        company: { select: { name: true } },
       },
     });
 
-    // Fetch related names in batches
-    const customerIds = transactions
-      .filter(t => t.from_type === 'Customer' && t.from_id)
-      .map(t => t.from_id);
-    const vendorIds = transactions
-      .filter(t => t.from_type === 'Vendor' && t.from_id)
-      .map(t => t.from_id);
-    const accountIds = transactions
-      .filter(t => t.from_type === 'Account' && t.from_id)
-      .map(t => t.from_id);
-
-    const customers = customerIds.length
-      ? await prisma.customers.findMany({
-          where: { id: { in: customerIds } },
-          select: { id: true, name_english: true },
-        })
-      : [];
-    const vendors = vendorIds.length
-      ? await prisma.vendors.findMany({
-          where: { id: { in: vendorIds } },
-          select: { id: true, name_english: true },
-        })
-      : [];
-    const accounts = accountIds.length
-      ? await prisma.accounts.findMany({
-          where: { id: { in: accountIds } },
-          select: { id: true, account_name: true },
-        })
-      : [];
-
-    const customerMap = new Map(customers.map(c => [c.id, c.name_english]));
-    const vendorMap = new Map(vendors.map(v => [v.id, v.name_english]));
-    const accountMap = new Map(accounts.map(a => [a.id, a.account_name]));
-
-    const formatted = transactions.map(txn => {
-      let fromField = {};
-      if (txn.from_type === 'Customer') {
-        fromField.from_customer_name = customerMap.get(txn.from_id) || null;
-      } else if (txn.from_type === 'Vendor') {
-        fromField.from_vendor_name = vendorMap.get(txn.from_id) || null;
-      } else if (txn.from_type === 'Account') {
-        fromField.from_account_name = accountMap.get(txn.from_id) || null;
-      }
-
-      return {
-        id: txn.id,
-        transaction_id: txn.transaction_id,
-        date: txn.date,
-        voucher_type: txn.voucher_type,
-        balance_type: txn.balance_type,
-        voucher_no: txn.voucher_no,
-        amount: toNumber(txn.amount),
-        account_type: txn.account_type,
-        company_id: txn.company_id,
-        company_name: txn.company?.name || null,
-        from_type: txn.from_type,
-        from_id: txn.from_id,
-        ...fromField,
-        note: txn.note,
-        created_at: txn.created_at,
-      };
-    });
+    const enriched = await enrichTransactions(transactions);
 
     return res.status(200).json({
       success: true,
       message: "Transactions fetched successfully",
-      data: formatted,
+      data: enriched,
     });
   } catch (error) {
     console.error("Error fetching transactions:", error);
@@ -159,6 +142,9 @@ export const getTransactionById = async (req, res) => {
 
     const transaction = await prisma.transactions.findUnique({
       where: { id: txnId },
+      include: {
+        company: { select: { name: true } },
+      },
     });
 
     if (!transaction) {
@@ -168,13 +154,12 @@ export const getTransactionById = async (req, res) => {
       });
     }
 
+    const [enriched] = await enrichTransactions([transaction]);
+
     return res.status(200).json({
       success: true,
       message: "Transaction fetched successfully",
-      data: {
-        ...transaction,
-        amount: toNumber(transaction.amount),
-      },
+      data: enriched,
     });
   } catch (error) {
     console.error("Error fetching transaction by ID:", error);
@@ -201,6 +186,9 @@ export const getTransactionByCompany = async (req, res) => {
 
     const transactions = await prisma.transactions.findMany({
       where: { company_id: companyId },
+      include: {
+        company: { select: { name: true } },
+      },
     });
 
     if (transactions.length === 0) {
@@ -210,13 +198,12 @@ export const getTransactionByCompany = async (req, res) => {
       });
     }
 
+    const enriched = await enrichTransactions(transactions);
+
     return res.status(200).json({
       success: true,
       message: "Transactions fetched successfully",
-      data: transactions.map(t => ({
-        ...t,
-        amount: toNumber(t.amount),
-      })),
+      data: enriched,
     });
   } catch (error) {
     console.error("Error fetching transactions by company:", error);
@@ -235,7 +222,6 @@ export const updateTransaction = async (req, res) => {
     const txnId = parseInt(id);
     const data = { ...req.body };
 
-    // Clean and convert fields
     if (data.amount !== undefined) data.amount = parseFloat(data.amount);
     if (data.company_id !== undefined) data.company_id = parseInt(data.company_id) || null;
     if (data.from_id !== undefined) data.from_id = parseInt(data.from_id) || null;
